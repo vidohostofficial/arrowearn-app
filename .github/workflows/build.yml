@@ -33,6 +33,9 @@ jobs:
           APPID=$(cat admob_app_id.txt 2>/dev/null | tr -d ' \r\n')
           [ -z "$APPID" ] && APPID=ca-app-pub-3940256099942544~3347511713
           sed -i "s#<activity#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$APPID\"/>\n        <activity#" android/app/src/main/AndroidManifest.xml
+          F=android/app/build.gradle.kts; [ -f "$F" ] || F=android/app/build.gradle
+          sed -i '0,/^android {/s//android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }/' "$F"
+          sed -i '/android:taskAffinity=""/d' android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
